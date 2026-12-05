@@ -1,0 +1,14 @@
+{
+  "name": "Mitos Avarentes",
+  "version": "0.2.14",
+  "manifest_version": 1,
+  "description": "Dossiê interativo de Mitos Avarentes RPG.",
+  "icon": "/icon.png",
+  "action": {
+    "title": "Mitos Avarentes",
+    "icon": "/icon.png",
+    "popover": "/",
+    "width": 1280,
+    "height": 840
+  }
+}

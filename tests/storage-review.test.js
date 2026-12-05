@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {changePacks} from '../src/expansions.js';
+import {blank,start} from '../src/rules.js';
+// Executa o módulo de storage contra uma implementação simulada do contrato do SDK.
+// Não substitui validação do SDK oficial, da rede ou da autorização da plataforma.
+const source=readFileSync(new URL('../src/storage.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export async function connect','async function connect');
+const createModule=new Function('OBR','waitForReady','identifyPlayer','changePacks','window','localStorage',source+'\nreturn connect;');
+const prefix='br.mitosavarentes/character/';
+const expansionsKey='br.mitosavarentes/expansions';
+const char=(id,owner)=>{const c=blank('vitima',owner,id);Object.assign(c,{name:id,profession:'Artista',trait:'Herói',initiative:'mov'});return start(c);};
+function mockRoom(){let meta={};const listeners=[];const room={getMetadata:async()=>structuredClone(meta),onMetadataChange:fn=>listeners.push(fn),setMetadata:async patch=>{for(const [k,v] of Object.entries(patch))if(v===null)delete meta[k];else meta[k]=structuredClone(v);for(const fn of listeners)fn(structuredClone(meta));}};return {room,metadata:()=>structuredClone(meta)};}
+async function remote(room,role,id,callback=()=>{}){const window={top:{},self:{}};return createModule({room},async()=>{},async()=>({role,id}),changePacks,window,null)(callback);}
+test('armazenamento simulado: dois clientes recebem personagens e expansão, desativação mantém definições e exclusão afeta apenas uma ficha',async()=>{const {room,metadata}=mockRoom();let received;const gm=await remote(room,'GM','gm'),player=await remote(room,'PLAYER','p',(chars,packs)=>{received={chars,packs};});await gm.write('a',char('a','p'));await player.write('b',char('b','p'));assert.equal(received.chars.length,2);const payload={id:'hb-test',name:'Expansão'};await gm.updatePacks('create',payload);await gm.updatePacks('append',{id:payload.id,entry:{id:'hb-item',name:'Objeto',type:'utility',minRank:'vitima',effect:'Teste',space:1}});await gm.updatePacks('toggle',{id:payload.id});assert.equal(received.packs[0].active,false);assert.equal(received.packs[0].entries.length,1);await assert.rejects(player.updatePacks('toggle',{id:payload.id}),/Somente/);await player.write('a',null);assert.deepEqual((await gm.read()).map(c=>c.id),['b']);assert.ok(metadata()[expansionsKey]);assert.equal(metadata()[prefix+'a'],undefined);});
+test('armazenamento simulado: ultrapassar limite não sobrescreve ficha ou expansão anterior',async()=>{const {room,metadata}=mockRoom();const gm=await remote(room,'GM','gm');const c=char('a','gm');await gm.write('a',c);const before=metadata();c.name='x'.repeat(15000);await assert.rejects(gm.write('a',c),/Limite/);assert.deepEqual(metadata(),before);});
+test('armazenamento local: recarregar módulo preserva ficha, recursos e expansão',async()=>{const data=new Map();const window={addEventListener(){}};window.top=window.self=window;const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};const open=()=>createModule(null,null,null,changePacks,window,localStorage)(()=>{});let store=await open();const c=char('a','local');c.status.hp=5;await store.write(c.id,c);await store.updatePacks('create',{id:'hb-local',name:'Local'});store=await open();assert.equal((await store.read())[0].status.hp,5);assert.equal((await store.readPacks())[0].id,'hb-local');});

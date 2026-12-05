@@ -1,0 +1,13 @@
+# Validação v0.1.0
+
+1. Pare o servidor antigo. Extraia o ZIP em pasta nova, execute `npm.cmd install`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run preview -- --port 5173 --strictPort`. Recarregue o Owlbear. A suite local deve apresentar 124 testes aprovados.
+2. Abra uma ficha anterior. Confirme que atributos, condições, inventário, munições e modificações permanecem. O mapa inicialmente mostra todas as regiões presentes.
+3. Clique diretamente no braço direito do desenho e confira a seleção. Marque lesionado e anote um ferimento. Salve; a região fica vermelha. Clique em + Condição e selecione Ferimento 3, associe ao braço. Reabra a ficha; verifique texto e localização.
+4. Em ficha descartável de Sobrevivente, equipe um fuzil. Como mestre, marque braço direito como perdido. Confirme: braço, antebraço e mão desaparecem; fuzil volta guardado com munição intacta; não pode ser empunhado de novo. A pistola pode ser empunhada pela mão restante. A lista de regiões permite selecionar a parte perdida. Como jogador, não é permitido registrar ou reverter consequência permanente pelos controles normais.
+5. Marque uma mão como incapacitada; ela permanece visível e não pode empunhar. Perder perna faz o pé correspondente desaparecer. Olhos têm regiões próprias. Perda de perícia no nível 6 não amputa automaticamente. A progressão preserva mapa, condições e equipamentos.
+6. Crie um Sobrevivente. Adquira Mochila Tática com 1 ATR (restam 9), Capacete Balístico com 1 PER (restam 17). Capacidade utilitária 9. Na ficha, abra Proteções no mapa e clique na cabeça: RD balística 2, física 0. Guarde mochila; capacidade volta a 4. Itens excedentes permanecem e novas adições ficam bloqueadas.
+7. Teste Colete Reforçado e tente adquirir outro colete ou armadura na mesma posição. Deve bloquear. Capacete com Visor dá +1 no resultado de Pontaria mesmo se a perícia estiver no teto, Botas Reforçadas +2 no resultado de Hábil, Calças Táticas +1 em Furtividade, Luvas Blindadas +1d4 no dano desarmado. Sem alterar os pontos investidos. Efeitos de fuga, esquiva e demais efeitos contextuais são resolvidos na mesa.
+8. Crie Vítima comum e Vingativo. Vítima não acessa equipamentos de Sobrevivente (exceto Herdeiro conforme regra inicial); Vingativo tem acesso a Armadura Medieval. Verifique pagamento e redistribuição.
+9. Reabra fichas no Owlbear como mestre e jogador; verifique persistência e sincronização. A confirmação de mestre é um controle de interface/motor, não uma fronteira de segurança dos metadados da sala.
+
+As escolhas de cobertura, RD não acumulativa, compra durante construção e capacidade de inventário são provisórias até confirmação do criador. O desenho é esquemático; a estética final será tratada depois.
