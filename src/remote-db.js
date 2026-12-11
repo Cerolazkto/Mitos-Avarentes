@@ -16,6 +16,13 @@ export async function toUuid(value){
   const h=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
 }
+// Aceita a URL do projeto mesmo colada com /rest/v1, barra no final ou espaços:
+// o supabase-js precisa só do endereço base (https://xxxx.supabase.co).
+export function normalizeSupabaseUrl(value){
+  const raw=String(value??'').trim();
+  if(!raw)return '';
+  try{return new URL(raw).origin;}catch{return raw.replace(/\/+$/,'');}
+}
 const fail=(what,error)=>{if(error)throw Error(what+': '+error.message);};
 
 export async function createRemoteCharacters(client,{roomId,playerId,role},onChange=()=>{}){

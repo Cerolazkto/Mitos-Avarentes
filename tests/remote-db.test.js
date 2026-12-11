@@ -74,3 +74,8 @@ test('banco: IDs que não são UUID viram um UUID fixo',async()=>{
   assert.equal(u,await toUuid('jogador-abc'));assert.equal(await toUuid(id1.toUpperCase()),id1);
 });
 test('banco: exige sala identificada',async()=>{await assert.rejects(createRemoteCharacters(fakeClient(),{roomId:'',playerId:'x',role:'GM'}),/Sala/);});
+import {normalizeSupabaseUrl} from '../src/remote-db.js';
+test('banco: URL do Supabase colada com caminho ou barra vira o endereço base',()=>{
+  for(const u of ['https://abc.supabase.co','https://abc.supabase.co/',' https://abc.supabase.co/rest/v1/ ','https://abc.supabase.co/rest/v1'])assert.equal(normalizeSupabaseUrl(u),'https://abc.supabase.co');
+  assert.equal(normalizeSupabaseUrl(''),'');
+});
