@@ -41,6 +41,9 @@ end $$;
 --     Por isso a regra de valores de role é removida (o papel é só informativo).
 alter table public.mitos_members drop constraint if exists mitos_members_role_check;
 
+-- 1d) Expansões e homebrews da sala ficam junto da campanha.
+alter table public.mitos_campaigns add column if not exists expansions jsonb;
+
 -- 2) Garante que o id do histórico seja gerado sozinho.
 do $$ begin
   if (select is_identity from information_schema.columns
@@ -55,4 +58,7 @@ grant usage, select on all sequences in schema public to anon;
 -- 3) Avisos em tempo real quando outra pessoa da mesa salva uma ficha.
 do $$ begin
   alter publication supabase_realtime add table public.mitos_characters;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.mitos_campaigns;
 exception when duplicate_object then null; end $$;

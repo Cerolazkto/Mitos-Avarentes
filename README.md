@@ -6,7 +6,7 @@
 
 ## Banco de dados (Supabase, opcional)
 
-Sem configuração, as fichas continuam nos metadados da sala (limite de 16 kB). Com o Supabase configurado, a extensão usa as tabelas `mitos_*`: cada sala do Owlbear vira uma campanha (`mitos_campaigns.room_id`), quem abre a extensão entra em `mitos_members` com o papel do Owlbear, as fichas ficam em `mitos_characters` e cada salvamento grava uma cópia em `mitos_revisions`. As expansões continuam na sala. Não há login: os IDs do Owlbear viram os UUIDs de usuário.
+Sem configuração, as fichas continuam nos metadados da sala (limite de 16 kB). Com o Supabase configurado, a extensão usa as tabelas `mitos_*`: cada sala do Owlbear vira uma campanha (`mitos_campaigns.room_id`), quem abre a extensão entra em `mitos_members` com o papel do Owlbear, as fichas ficam em `mitos_characters` e cada salvamento grava uma cópia em `mitos_revisions`. As expansões e homebrews ficam na coluna `expansions` de `mitos_campaigns` (copiadas da sala na primeira vez); sem essa coluna, continuam na sala. Não há login: os IDs do Owlbear viram os UUIDs de usuário.
 
 1. Abra **SQL Editor**, cole `supabase/mitos-acesso.sql` e clique em **Run** (libera a chave pública e liga o tempo real; não apaga dados).
 2. Em **Project Settings → API**, copie a **Project URL** e a chave pública (**anon** ou **publishable**). Nunca use a chave `service_role`/secret.
