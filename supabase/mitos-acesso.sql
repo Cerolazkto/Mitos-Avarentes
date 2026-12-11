@@ -36,10 +36,10 @@ begin
   end loop;
 end $$;
 
--- 1c) A extensão grava o papel do Owlbear (GM ou PLAYER) em mitos_members.role.
+-- 1c) A extensão grava o papel do Owlbear (GM ou PLAYER) em mitos_members.role,
+--     mas gatilhos antigos do banco podem gravar outros valores ao criar a campanha.
+--     Por isso a regra de valores de role é removida (o papel é só informativo).
 alter table public.mitos_members drop constraint if exists mitos_members_role_check;
-alter table public.mitos_members add constraint mitos_members_role_check
-  check (role in ('GM','PLAYER')) not valid;
 
 -- 2) Garante que o id do histórico seja gerado sozinho.
 do $$ begin
