@@ -15,7 +15,7 @@ export async function connect(onChange){
   if(base.mode!=='Owlbear'||!supabaseConfigured)return base;
   try{
     const client=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-    const remote=createRemoteCharacters(client,OBR.room.id,chars=>{remoteChars=chars;onChange(chars,packs);});
+    const remote=await createRemoteCharacters(client,{roomId:OBR.room.id,playerId:base.id,role:base.role},chars=>{remoteChars=chars;onChange(chars,packs);});
     const imported=await remote.importMissing(await base.read());
     remoteChars=await remote.read();
     remote.subscribe();
