@@ -16,6 +16,26 @@ begin
   end loop;
 end $$;
 
+-- 1b) Sem login no Supabase, os usuários do Owlbear não existem em auth.users.
+--     Remove só as ligações das tabelas mitos_* com tabelas de fora (como auth.users) (as ligações entre
+--     as próprias tabelas mitos_* continuam). Não apaga dados.
+do $$
+declare r record;
+begin
+  for r in
+    select c.conrelid::regclass as tabela, c.conname
+    from pg_constraint c
+    join pg_class t on t.oid = c.conrelid
+    join pg_namespace n on n.oid = t.relnamespace
+    where c.contype = 'f' and n.nspname = 'public' and t.relname like 'mitos\_%'
+      and c.confrelid not in (
+        select t2.oid from pg_class t2
+        where t2.relnamespace = 'public'::regnamespace and t2.relname like 'mitos\_%')
+  loop
+    execute format('alter table %s drop constraint %I', r.tabela, r.conname);
+  end loop;
+end $$;
+
 -- 2) Garante que o id do histórico seja gerado sozinho.
 do $$ begin
   if (select is_identity from information_schema.columns
