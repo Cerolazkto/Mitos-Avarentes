@@ -10,7 +10,8 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@owlbear-rodeo/sdk": "3.1.0"
+    "@owlbear-rodeo/sdk": "3.1.0",
+    "@supabase/supabase-js": "^2.120.0"
   },
   "devDependencies": {
     "vite": "^6.4.0"

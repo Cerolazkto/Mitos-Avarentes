@@ -4,3 +4,4 @@ dist/
 .env*
 
 reference-private/
+!.env.example
