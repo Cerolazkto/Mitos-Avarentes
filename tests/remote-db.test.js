@@ -79,3 +79,9 @@ test('banco: URL do Supabase colada com caminho ou barra vira o endereço base',
   for(const u of ['https://abc.supabase.co','https://abc.supabase.co/',' https://abc.supabase.co/rest/v1/ ','https://abc.supabase.co/rest/v1'])assert.equal(normalizeSupabaseUrl(u),'https://abc.supabase.co');
   assert.equal(normalizeSupabaseUrl(''),'');
 });
+test('banco: falha ao registrar membro não impede usar as fichas',async()=>{
+  const client=fakeClient();const from=client.from.bind(client);
+  client.from=name=>{const q=from(name);if(name===TABLES.members){const ins=q.insert;q.insert=()=>({then:(ok)=>Promise.resolve({error:{message:'check'}}).then(ok)});}return q;};
+  const warn=console.warn;console.warn=()=>{};let a;try{a=await createRemoteCharacters(client,{roomId:'s',playerId:'gm',role:'GM'});}finally{console.warn=warn;}
+  await a.write(id1,char(id1,'Zé'));assert.equal((await a.read()).length,1);
+});
