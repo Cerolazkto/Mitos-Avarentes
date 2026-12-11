@@ -4,6 +4,16 @@
 - Publicação via GitHub Actions/Pages: o manifesto de produção mantém o ícone PNG aprovado e resolve os endereços dentro do subdiretório do repositório.
 - O ZIP de publicação não contém `reference-private/`. Os catálogos necessários ao funcionamento continuam no JavaScript. A censura da interface não constitui sigilo real contra inspeção do código; obtenha autorização do criador para publicar os conteúdos e artes.
 
+## Banco de dados (Supabase, opcional)
+
+Sem configuração, as fichas continuam nos metadados da sala (limite de 16 kB). Com o Supabase configurado, a extensão usa as tabelas `mitos_*`: cada sala do Owlbear vira uma campanha (`mitos_campaigns.room_id`), quem abre a extensão entra em `mitos_members` com o papel do Owlbear, as fichas ficam em `mitos_characters` e cada salvamento grava uma cópia em `mitos_revisions`. As expansões continuam na sala. Não há login: os IDs do Owlbear viram os UUIDs de usuário.
+
+1. Abra **SQL Editor**, cole `supabase/mitos-acesso.sql` e clique em **Run** (libera a chave pública e liga o tempo real; não apaga dados).
+2. Em **Project Settings → API**, copie a **Project URL** e a chave pública (**anon** ou **publishable**). Nunca use a chave `service_role`/secret.
+3. Local: copie `.env.example` para `.env.local` e preencha. GitHub Pages: em **Settings → Secrets and variables → Actions → Variables**, crie `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e rode o workflow de novo.
+
+Ao abrir a extensão numa sala, as fichas que ainda estão nos metadados da sala são copiadas para o banco (sem apagar a cópia da sala). Se o banco falhar, a extensão avisa e usa a sala. No plano gratuito, o Supabase pausa o projeto após 7 dias sem uso; reative pelo painel. A chave pública permite que qualquer pessoa com ela leia e grave fichas, como já acontecia com os metadados da sala: não guarde segredos nas fichas. `mitos_character_shares` ainda não é usada.
+
 ## Publicação
 
 Crie um repositório vazio, envie o código-fonte para `main` e escolha **Settings → Pages → Build and deployment → Source → GitHub Actions**. O workflow `Testar e publicar Pages` instala dependências, executa os testes, compila e publica `dist`. Se a primeira execução ocorrer antes da configuração do Pages, execute o workflow novamente pela aba Actions. A extensão é instalada pela URL publicada acrescida de `/manifest.json`.
