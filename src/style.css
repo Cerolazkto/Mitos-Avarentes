@@ -363,3 +363,34 @@ body{background:radial-gradient(ellipse at 50% 0%,#34414a 0%,#25313a 65%,#222c34
 .sigil-redacted .redaction-line{height:9px;gap:3px}
 .sigil-redacted .redaction-line i{min-width:0;flex-shrink:1}
 .sigils .power-card::before{content:none;display:none}
+
+/* Criação de ficha como dossiê em preenchimento */
+.creation-folder .folder-tab:disabled{opacity:.45;cursor:not-allowed}
+.creation-folder .dossier-tools .tips-toggle,.dossier-tools .tips-toggle{margin-left:auto}
+.rank-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:6px}
+.rank-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 12px 10px;background:#fffdf6b8;border:1px solid #a89f8d;box-shadow:2px 3px 0 #d8ccb5,3px 5px 8px #3b2d2224;transform:rotate(-.25deg)}
+.rank-card:nth-child(2){transform:rotate(.3deg)}.rank-card:nth-child(3){transform:rotate(-.2deg)}
+.rank-card h4{margin:0;font-size:18px;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.rank-card dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 16px;font-size:12px}
+.rank-card dl div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;border-bottom:1px dashed #a89f8d88;padding:2px 0}
+.rank-card dt{opacity:.75}.rank-card dd{margin:0;font-weight:700;text-align:right}
+.rank-card.chosen{border:2px solid var(--stamp-red);background:#fff8ec}
+.rank-card.chosen::after{content:'ESCOLHIDA';position:absolute;top:8px;right:-6px;transform:rotate(9deg);color:var(--stamp-red);border:2px double var(--stamp-red);font:900 11px Georgia,serif;letter-spacing:.06em;padding:2px 5px;background:#fff8eccc;mix-blend-mode:multiply}
+.rank-card button{margin-top:auto;align-self:stretch}
+.rank-flag{margin-top:auto;font-size:12px;font-weight:700;color:var(--stamp-red)}
+.creation-nav{position:sticky;bottom:-16px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px -6px -6px;padding:10px 6px;background:linear-gradient(180deg,#f6f1e400,#f6f1e4 30%);border-top:1px solid #a89f8d}
+.paper .creation-nav button.primary:not(.square):not(.condition-square):not(.sigil-card){background:#2f2b27;color:#f6edde;border:1px solid #2f2b27;border-radius:2px;padding:7px 14px;font-weight:700;letter-spacing:.04em}
+.paper .creation-nav button.primary:not(.square):not(.condition-square):not(.sigil-card):hover:not(:disabled){background:var(--stamp-red);border-color:var(--stamp-red)}
+.stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:4px 0 8px}
+.stat-grid div{display:grid;justify-items:center;border:1px solid #a89f8d;padding:4px 2px;background:#fffdf680}
+.stat-grid small{font-size:10px;letter-spacing:.06em}.stat-grid b{font-size:17px}
+.meter{position:relative;display:flex;justify-content:space-between;font-size:12px;padding:3px 0 7px;margin-top:4px}
+.meter::before{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:#a89f8d44}
+.meter i{position:absolute;left:0;bottom:0;height:5px;background:#6e5a3f;transition:width .15s ease}
+.meter.full i{background:#4c6b45}
+.creation-pending ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13px}
+.creation-pending p{margin:0}
+.stamp-composite.pending .stamp{--stamp-red:#3d4f6e;color:#3d4f6e;border-color:#3d4f6e}
+.stamp-composite.pending .dossier-seal{opacity:.25;filter:grayscale(1)}
+@media(max-width:849px){.dossier-folder.creation-folder{grid-template-areas:'tabs' 'active' 'identity'}.creation-nav{bottom:0}.rank-card{transform:none!important}}
+@media(max-width:550px){.rank-card dl{grid-template-columns:minmax(0,1fr)}}
