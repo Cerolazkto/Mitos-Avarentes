@@ -3,10 +3,10 @@
 import OBR from '@owlbear-rodeo/sdk';
 import {createClient} from '@supabase/supabase-js';
 import {connect as connectRoom} from './storage.js';
-import {createRemoteCharacters} from './remote-db.js';
+import {createRemoteCharacters,normalizeSupabaseUrl} from './remote-db.js';
 
-const URL=import.meta.env.VITE_SUPABASE_URL;
-const KEY=import.meta.env.VITE_SUPABASE_ANON_KEY;
+const URL=normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
+const KEY=String(import.meta.env.VITE_SUPABASE_ANON_KEY??'').trim();
 export const supabaseConfigured=Boolean(URL&&KEY);
 
 export async function connect(onChange){
