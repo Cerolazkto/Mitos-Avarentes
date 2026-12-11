@@ -41,12 +41,13 @@ export async function createRemoteCharacters(client,{roomId,playerId,role},onCha
     campaignId=res.data.id;
   }
   // Registra quem abriu a extensão nesta campanha (mestre ou jogador).
-  {
+  // É só um registro: se falhar, as fichas continuam funcionando.
+  try{
     const {data:member,error:e1}=await client.from(TABLES.members).select('user_id,role').eq('campaign_id',campaignId).eq('user_id',me).limit(1);
     fail('Não foi possível ler os membros',e1);
     if(!member?.length){const {error:e2}=await client.from(TABLES.members).insert({campaign_id:campaignId,user_id:me,role});fail('Não foi possível registrar o membro',e2);}
     else if(member[0].role!==role){const {error:e3}=await client.from(TABLES.members).update({role}).eq('campaign_id',campaignId).eq('user_id',me);fail('Não foi possível atualizar o membro',e3);}
-  }
+  }catch(err){console.warn(err.message);}
 
   async function rows(){
     const {data,error}=await client.from(TABLES.characters).select('id,data,revision').eq('campaign_id',campaignId);
