@@ -85,3 +85,18 @@ test('banco: falha ao registrar membro não impede usar as fichas',async()=>{
   const warn=console.warn;console.warn=()=>{};let a;try{a=await createRemoteCharacters(client,{roomId:'s',playerId:'gm',role:'GM'});}finally{console.warn=warn;}
   await a.write(id1,char(id1,'Zé'));assert.equal((await a.read()).length,1);
 });
+test('banco: expansões ficam na campanha, só o mestre altera e a sala é importada uma vez',async()=>{
+  const client=fakeClient();
+  const gm=await createRemoteCharacters(client,{roomId:'s',playerId:'gm',role:'GM'});
+  const player=await createRemoteCharacters(client,{roomId:'s',playerId:'p1',role:'PLAYER'});
+  assert.deepEqual(await gm.readPacks(),[]);
+  const legacy=[{schema:1,id:'hb-sala',name:'Da sala',active:true,entries:[]}];
+  assert.equal(await gm.importPacks(legacy),true);
+  assert.equal(await gm.importPacks([{schema:1,id:'hb-outra',name:'Outra',active:true,entries:[]}]),false);
+  await gm.updatePacks('create',{id:'hb-nova',name:'Nova'});
+  assert.deepEqual((await player.readPacks()).map(p=>p.id),['hb-sala','hb-nova']);
+  await assert.rejects(player.updatePacks('toggle',{id:'hb-nova'}),/Somente/);
+  const big={schema:1,id:'hb-grande',name:'Grande',active:true,entries:Array.from({length:40},(_,i)=>({id:'hb-n'+i,type:'narrative',name:'Objeto '+i,minRank:'vitima',description:'x'.repeat(490)}))};
+  await gm.updatePacks('import',big);
+  assert.equal((await gm.readPacks()).length,3);
+});

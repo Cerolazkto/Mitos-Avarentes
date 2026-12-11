@@ -3,6 +3,7 @@
 // atualiza mitos_characters e grava uma cópia em mitos_revisions.
 // Recebe um cliente supabase-js já criado, para poder ser testado com um cliente simulado.
 export const TABLES={campaigns:'mitos_campaigns',members:'mitos_members',characters:'mitos_characters',revisions:'mitos_revisions'};
+import {changePacks} from './expansions.js';
 const copy=x=>structuredClone(x);
 const UUID=/^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
@@ -84,7 +85,32 @@ export async function createRemoteCharacters(client,{roomId,playerId,role},onCha
     for(const c of legacy)if(c?.id&&!existing.has(c.id)){await write(c.id,c);count++;}
     return count;
   }
-  function subscribe(){
+  // Expansões e homebrews: coluna expansions (jsonb) de mitos_campaigns.
+  async function readPacks(){
+    const {data,error}=await client.from(TABLES.campaigns).select('expansions').eq('id',campaignId).limit(1);
+    fail('Não foi possível ler as expansões do banco',error);
+    return copy(data?.[0]?.expansions??[]);
+  }
+  async function hasPacks(){
+    const {data,error}=await client.from(TABLES.campaigns).select('expansions').eq('id',campaignId).limit(1);
+    fail('Não foi possível ler as expansões do banco',error);
+    return data?.[0]?.expansions!=null;
+  }
+  async function savePacks(next){
+    const {error}=await client.from(TABLES.campaigns).update({expansions:next,updated_at:new Date().toISOString()}).eq('id',campaignId);
+    fail('Não foi possível salvar as expansões no banco',error);
+  }
+  async function updatePacks(action,payload){
+    const next=changePacks(await readPacks(),role,action,payload);
+    await savePacks(next);
+    return copy(next);
+  }
+  // Copia as expansões da sala na primeira vez, sem sobrescrever o que já está no banco.
+  async function importPacks(legacy){
+    if(await hasPacks()||!Array.isArray(legacy)||!legacy.length)return false;
+    await savePacks(legacy);return true;
+  }
+  function subscribe(onPacks=()=>{}){
     if(!client.channel)return;
     channel=client.channel('mitos-'+campaignId)
       .on('postgres_changes',{event:'*',schema:'public',table:TABLES.characters,filter:'campaign_id=eq.'+campaignId},()=>{
@@ -92,8 +118,11 @@ export async function createRemoteCharacters(client,{roomId,playerId,role},onCha
         clearTimeout(timer);
         timer=setTimeout(()=>read().then(onChange).catch(err=>console.error(err)),150);
       })
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:TABLES.campaigns,filter:'id=eq.'+campaignId},()=>{
+        readPacks().then(onPacks).catch(err=>console.error(err));
+      })
       .subscribe();
   }
   function close(){clearTimeout(timer);if(channel)client.removeChannel?.(channel);channel=null;}
-  return {campaignId,read,write,importMissing,subscribe,close};
+  return {campaignId,read,write,importMissing,readPacks,updatePacks,importPacks,subscribe,close};
 }
