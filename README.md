@@ -14,6 +14,15 @@ Sem configuração, as fichas continuam nos metadados da sala (limite de 16 kB).
 
 Ao abrir a extensão numa sala, as fichas que ainda estão nos metadados da sala são copiadas para o banco (sem apagar a cópia da sala). Se o banco falhar, a extensão avisa e usa a sala. No plano gratuito, o Supabase pausa o projeto após 7 dias sem uso; reative pelo painel. A chave pública permite que qualquer pessoa com ela leia e grave fichas, como já acontecia com os metadados da sala: não guarde segredos nas fichas. `mitos_character_shares` ainda não é usada.
 
+## Placar do campeonato (`/placar/`)
+
+Página à parte, sem relação com a extensão: um placar de campeonato que qualquer pessoa acompanha ao vivo pelo link, sem conta. Usa o mesmo projeto do Supabase, na tabela própria `placar_docs`.
+
+1. Abra `supabase/placar.sql`, troque a senha na linha indicada, cole no **SQL Editor** e clique em **Run**. Não salve a senha no repositório, que é público.
+2. Abra `/placar/` no site publicado, toque em **Sou o organizador** no fim da página e entre com a senha. Só quem tem a senha marca os placares.
+
+Para trocar a senha, rode o SQL de novo com outra. As artes em `public/placar/` são oficiais de Guilty Gear -Strive-, © ARC SYSTEM WORKS.
+
 ## Publicação
 
 Crie um repositório vazio, envie o código-fonte para `main` e escolha **Settings → Pages → Build and deployment → Source → GitHub Actions**. O workflow `Testar e publicar Pages` instala dependências, executa os testes, compila e publica `dist`. Se a primeira execução ocorrer antes da configuração do Pages, execute o workflow novamente pela aba Actions. A extensão é instalada pela URL publicada acrescida de `/manifest.json`.
